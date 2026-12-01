@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-01
+
+### Security
+- Plugin views (dashboard, sync, refresh, import, compare, sync-differences) were reachable without authentication (#19). All views now require login plus `virtualization.view_virtualmachine`; import additionally requires `virtualization.add_virtualmachine` and sync-differences `virtualization.change_virtualmachine`.
+
+### Changed
+- `min_version` bumped to 4.7.6.
+
 ## [0.9.2] - 2026-11-20
 
 ### Fixed

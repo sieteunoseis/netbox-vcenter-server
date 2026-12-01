@@ -7,7 +7,7 @@ Supports multiple vCenter servers with per-server caching and VM import to NetBo
 
 from netbox.plugins import PluginConfig
 
-__version__ = "0.9.2"
+__version__ = "0.9.3"
 
 
 class VcenterConfig(PluginConfig):
@@ -20,7 +20,7 @@ class VcenterConfig(PluginConfig):
     author = "Jeremy Worden"
     author_email = "jeremy.worden@gmail.com"
     base_url = "vcenter"
-    min_version = "4.7.5"
+    min_version = "4.7.6"
 
     # Required settings - plugin won't load without these
     required_settings = []

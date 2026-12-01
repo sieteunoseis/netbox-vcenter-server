@@ -7,6 +7,7 @@ import re
 from dcim.models import Device, MACAddress, Platform
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.db import models
@@ -23,6 +24,12 @@ from .client import connect_and_fetch
 from .forms import VCenterConnectForm, VMImportForm
 
 logger = logging.getLogger(__name__)
+
+
+class PluginPermissionMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    """Require an authenticated user holding the given NetBox permission(s)."""
+
+    permission_required = "virtualization.view_virtualmachine"
 
 
 def normalize_name(name: str, mode: str = "exact", pattern: str = None) -> str:
@@ -417,7 +424,7 @@ def resolve_credentials(server: str, form: VCenterConnectForm) -> tuple:
     return username, password
 
 
-class VCenterDashboardView(View):
+class VCenterDashboardView(PluginPermissionMixin, View):
     """Main dashboard for viewing and syncing vCenter VMs."""
 
     template_name = "netbox_vcenter/dashboard.html"
@@ -549,7 +556,7 @@ class VCenterDashboardView(View):
         )
 
 
-class VCenterRefreshView(View):
+class VCenterRefreshView(PluginPermissionMixin, View):
     """Clear cached data for a vCenter server."""
 
     def get(self, request, server):
@@ -559,7 +566,7 @@ class VCenterRefreshView(View):
         return redirect(f"/plugins/vcenter/?server={server}")
 
 
-class VCenterSyncView(View):
+class VCenterSyncView(PluginPermissionMixin, View):
     """Async sync endpoint for htmx - connects to vCenter and caches VMs."""
 
     def post(self, request):
@@ -607,8 +614,10 @@ class VCenterSyncView(View):
         return response
 
 
-class VMImportView(View):
+class VMImportView(PluginPermissionMixin, View):
     """Import selected VMs from vCenter to NetBox."""
+
+    permission_required = "virtualization.add_virtualmachine"
 
     template_name = "netbox_vcenter/import.html"
 
@@ -1025,7 +1034,7 @@ class VMImportView(View):
                     vm.save()
 
 
-class VMComparisonView(View):
+class VMComparisonView(PluginPermissionMixin, View):
     """Compare vCenter VMs with NetBox VMs."""
 
     template_name = "netbox_vcenter/compare.html"
@@ -1135,8 +1144,10 @@ class VMComparisonView(View):
         )
 
 
-class SyncDifferencesView(View):
+class SyncDifferencesView(PluginPermissionMixin, View):
     """Sync all VMs with spec differences from vCenter to NetBox."""
+
+    permission_required = "virtualization.change_virtualmachine"
 
     def post(self, request):
         """Sync VMs that have differences between vCenter and NetBox."""
